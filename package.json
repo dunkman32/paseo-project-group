@@ -15,7 +15,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dunkman32/project-groups.git"
+    "url": "git+https://github.com/dunkman32/paseo-project-group.git"
   },
   "files": [
     "paseo-plugin.json",

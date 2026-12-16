@@ -9,7 +9,7 @@ Requires Paseo 0.21.3 or later.
 ## Install
 
 ```bash
-paseo plugin install git:dunkman32/project-groups
+paseo plugin install git:dunkman32/paseo-project-group
 paseo plugin ls project-groups
 ```
 
