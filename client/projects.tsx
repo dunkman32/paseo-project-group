@@ -87,6 +87,9 @@ function ProjectHeader({
   onToggle,
 }: ProjectSectionProps & { name: string }) {
   const [hovered, setHovered] = useState(false);
+  // On web, a Pressable's hover ends when the pointer enters a Pressable nested in it.
+  const [addHovered, setAddHovered] = useState(false);
+  const showHover = hovered || addHovered;
   const start = useRef<{ x: number; y: number } | null>(null);
   const armed = useRef(false);
   // The Pressable's press-out and this view's grant can arrive in either order on a handoff.
@@ -137,7 +140,7 @@ function ProjectHeader({
         onHoverOut={() => setHovered(false)}
         style={({ pressed }) => [
           styles.projectHeader,
-          hovered ? styles.hovered : null,
+          showHover ? styles.hovered : null,
           pressed ? styles.pressed : null,
         ]}
       >
@@ -146,12 +149,14 @@ function ProjectHeader({
           {name}
         </Text>
         <View style={styles.trailing}>
-          {hovered || !pointer ? (
+          {showHover || !pointer ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`New workspace in ${name}`}
               hitSlop={6}
               onPress={() => view.navigation.openProject(reference)}
+              onHoverIn={() => setAddHovered(true)}
+              onHoverOut={() => setAddHovered(false)}
             >
               <Icon name="Plus" size={14} color={muted} />
             </Pressable>
