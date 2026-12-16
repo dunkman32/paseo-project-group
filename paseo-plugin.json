@@ -2,7 +2,11 @@
   "id": "project-groups",
   "name": "Project groups",
   "description": "Groups projects into sidebar tiles. Drag a project onto a tile to add it.",
-  "media": [],
+  "media": [
+    "assets/screenshot-sidebar.png",
+    "assets/screenshot-drag.png",
+    "assets/screenshot-editor.png"
+  ],
   "requirements": {
     "paseo": ">=0.21.3"
   }

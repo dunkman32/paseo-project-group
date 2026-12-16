@@ -4,6 +4,8 @@ A Paseo plugin that groups projects into tiles at the top of the sidebar. Select
 
 Requires Paseo 0.21.3 or later.
 
+![Project groups sidebar](assets/screenshot-sidebar.png)
+
 ## Install
 
 ```bash
