@@ -1,6 +1,6 @@
 {
-  "id": "project-groups",
-  "name": "Project groups",
+  "id": "project-grouping",
+  "name": "Project grouping",
   "description": "Groups projects into sidebar tiles. Drag a project onto a tile to add it.",
   "media": [
     "assets/screenshot-sidebar.png",

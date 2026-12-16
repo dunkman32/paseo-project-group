@@ -1,10 +1,10 @@
-Project groups adds a sidebar view that sorts your projects into groups.
+Project grouping adds a sidebar view that sorts your projects into groups.
 
 Each group is a tile above the project list. Select a tile to show only that group's projects. Select it again to show all projects. More than three tiles scroll sideways.
 
 ## Setup
 
-Select **Project groups** in Settings > Sidebar > Sidebar view. The Command Center command **Toggle project groups sidebar** switches between this view and the default view.
+Select **Project grouping** in Settings > Sidebar > Sidebar view. The Command Center command **Toggle project grouping sidebar** switches between this view and the default view.
 
 ## Groups
 

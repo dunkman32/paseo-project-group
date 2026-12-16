@@ -12,13 +12,13 @@ export default function contribute(client: PluginClientContext) {
   }
   const removeView = client.addSidebarView({
     id: "groups",
-    title: "Project groups",
+    title: "Project grouping",
     description: "Projects filtered by group tiles",
     Component: GroupsSidebar,
   });
   const removeCommand = client.addCommandCenterItem({
     id: "toggle-groups-view",
-    title: "Toggle project groups sidebar",
+    title: "Toggle project grouping sidebar",
     icon: "LayoutGrid",
     keywords: ["groups", "sidebar", "tiles"],
     context: "global",

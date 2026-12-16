@@ -1,5 +1,5 @@
 {
-  "name": "project-groups",
+  "name": "project-grouping",
   "private": true,
   "version": "0.1.0",
   "description": "Groups Paseo projects into sidebar tiles with drag and drop.",

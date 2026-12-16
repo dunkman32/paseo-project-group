@@ -1,19 +1,19 @@
-# Project groups
+# Project grouping
 
 A Paseo plugin that groups projects into tiles at the top of the sidebar. Select a tile to filter the project list. Drag a project onto a tile to add it to that group.
 
 Requires Paseo 0.21.3 or later.
 
-![Project groups sidebar](assets/screenshot-sidebar.png)
+![Project grouping sidebar](assets/screenshot-sidebar.png)
 
 ## Install
 
 ```bash
 paseo plugin install git:dunkman32/paseo-project-group
-paseo plugin ls project-groups
+paseo plugin ls project-grouping
 ```
 
-Select **Project groups** in **Settings → Sidebar → Sidebar view**. The Command Center command **Toggle project groups sidebar** switches between this view and the default view.
+Select **Project grouping** in **Settings → Sidebar → Sidebar view**. The Command Center command **Toggle project grouping sidebar** switches between this view and the default view.
 
 ## Usage
 
@@ -30,5 +30,5 @@ A logo is a project's icon or an image file up to 512 KB. Without a logo the til
 pnpm install
 pnpm run typecheck
 paseo plugin install "$PWD"
-paseo plugin reload project-groups
+paseo plugin reload project-grouping
 ```
