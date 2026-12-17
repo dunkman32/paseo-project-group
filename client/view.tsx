@@ -19,7 +19,7 @@ import type { DragController } from "./drag";
 import { GroupEditor, type Editing } from "./group-editor";
 import { ProjectSection } from "./projects";
 import { GroupStrip } from "./strip";
-import { makeStyles, STRIP_PADDING, TILE_GAP, type Styles } from "./styles";
+import { makeStyles, PROJECT_GAP, STRIP_PADDING, TILE_GAP, type Styles } from "./styles";
 
 const AUTO_SCROLL_EDGE = 28;
 const AUTO_SCROLL_STEP = 10;
@@ -27,6 +27,14 @@ const AUTO_SCROLL_STEP = 10;
 interface Dragged {
   project: ProjectRef;
   name: string;
+}
+
+interface Slot {
+  group: Group;
+  /** Index in the visible list that the dragged project moves to. */
+  index: number;
+  /** Top of the insertion line, relative to the view. */
+  y: number;
 }
 
 function memberOf(member: ProjectMember, project: ProjectRef): boolean {
@@ -106,22 +114,32 @@ function Groups({
   const rootRef = useRef<View>(null);
   const stripRef = useRef<View>(null);
   const scrollRef = useRef<NativeScrollView>(null);
+  const listRef = useRef<NativeScrollView>(null);
+  const listBoxRef = useRef<View>(null);
+  const sectionRefs = useRef(new Map<string, View>());
+  /** Content offsets of the project sections, measured when a drag starts. */
+  const sectionBoxes = useRef(new Map<string, { top: number; bottom: number }>());
   const geometry = useRef({
     root: { x: 0, y: 0 },
     strip: { x: 0, y: 0, width: 0, height: 0 },
+    list: { x: 0, y: 0, width: 0, height: 0 },
     scrollX: 0,
+    scrollY: 0,
     contentWidth: 0,
+    contentHeight: 0,
     pointer: { x: 0, y: 0 },
   });
   const dragged = useRef<Dragged | null>(null);
   const dropTarget = useRef<Group | null>(null);
+  const slot = useRef<Slot | null>(null);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const [ghost] = useState(() => new Animated.ValueXY());
   const [dragging, setDragging] = useState<Dragged | null>(null);
   const [dropId, setDropId] = useState<string | null>(null);
-  const latest = useRef({ groups, tileWidth, saveGroups, toast, playDropSound });
+  const [slotLine, setSlotLine] = useState<number | null>(null);
+  const latest = useRef({ groups, selected, visible, tileWidth, saveGroups, toast, playDropSound });
   useLayoutEffect(() => {
-    latest.current = { groups, tileWidth, saveGroups, toast, playDropSound };
+    latest.current = { groups, selected, visible, tileWidth, saveGroups, toast, playDropSound };
   });
 
   const measure = useCallback(() => {
@@ -131,6 +149,18 @@ function Groups({
     stripRef.current?.measureInWindow((x, y, width, height) => {
       geometry.current.strip = { x, y, width, height };
     });
+    listBoxRef.current?.measureInWindow((x, y, width, height) => {
+      geometry.current.list = { x, y, width, height };
+    });
+  }, []);
+
+  const measureSections = useCallback(() => {
+    for (const [key, node] of sectionRefs.current) {
+      node.measureInWindow((_x, y, _width, height) => {
+        const top = y + geometry.current.scrollY;
+        sectionBoxes.current.set(key, { top, bottom: top + height });
+      });
+    }
   }, []);
 
   const drag = useMemo<DragController>(() => {
@@ -146,11 +176,31 @@ function Groups({
       return groups[index];
     }
 
+    function slotAt(x: number, y: number): Slot | null {
+      const { selected, visible } = latest.current;
+      const item = dragged.current;
+      const { list, root, scrollY } = geometry.current;
+      if (!selected || !item) return null;
+      if (x < list.x || x > list.x + list.width || y < list.y || y > list.y + list.height) return null;
+      const boxes = visible.map((project) => sectionBoxes.current.get(project.key));
+      let index = boxes.findIndex((box) => box && y < (box.top + box.bottom) / 2 - scrollY);
+      if (index === -1) index = visible.length;
+      const from = visible.findIndex((project) => project.key === item.project.key);
+      if (index === from || index === from + 1) return null;
+      const edge = index < boxes.length ? boxes[index]?.top : boxes[boxes.length - 1]?.bottom;
+      if (edge === undefined) return null;
+      const line = Math.min(Math.max(edge - scrollY - PROJECT_GAP / 2, list.y), list.y + list.height);
+      return { group: selected, index, y: line - root.y };
+    }
+
     function hover(x: number, y: number) {
       const target = groupAt(x, y);
-      if (target?.id === dropTarget.current?.id) return;
-      dropTarget.current = target;
-      setDropId(target ? target.id : null);
+      if (target?.id !== dropTarget.current?.id) {
+        dropTarget.current = target;
+        setDropId(target ? target.id : null);
+      }
+      slot.current = target ? null : slotAt(x, y);
+      setSlotLine(slot.current ? slot.current.y : null);
     }
 
     function place(x: number, y: number) {
@@ -160,7 +210,25 @@ function Groups({
       hover(x, y);
     }
 
+    function scrollList() {
+      const { list, pointer, scrollY, contentHeight } = geometry.current;
+      if (!latest.current.selected) return;
+      if (pointer.x < list.x || pointer.x > list.x + list.width) return;
+      const step =
+        pointer.y >= list.y && pointer.y < list.y + AUTO_SCROLL_EDGE
+          ? -AUTO_SCROLL_STEP
+          : pointer.y > list.y + list.height - AUTO_SCROLL_EDGE && pointer.y <= list.y + list.height
+            ? AUTO_SCROLL_STEP
+            : 0;
+      const next = Math.min(Math.max(scrollY + step, 0), Math.max(contentHeight - list.height, 0));
+      if (next === scrollY) return;
+      geometry.current.scrollY = next;
+      listRef.current?.scrollTo({ y: next, animated: false });
+      hover(pointer.x, pointer.y);
+    }
+
     function autoScroll() {
+      scrollList();
       const { strip, pointer, scrollX, contentWidth } = geometry.current;
       if (pointer.y < strip.y - 16 || pointer.y > strip.y + strip.height + 16) return;
       const step =
@@ -186,9 +254,24 @@ function Groups({
       const item = dragged.current;
       dragged.current = null;
       dropTarget.current = null;
+      slot.current = null;
       setDropId(null);
+      setSlotLine(null);
       setDragging(null);
       return item;
+    }
+
+    function reorder(item: Dragged, { group, index }: Slot) {
+      const { groups, visible, saveGroups, playDropSound } = latest.current;
+      const rest = group.projects.filter((member) => !memberOf(member, item.project));
+      const at =
+        index < visible.length
+          ? rest.findIndex((member) => memberOf(member, visible[index]))
+          : rest.length;
+      const member = { hostId: item.project.hostId, projectId: item.project.id };
+      const projects = [...rest.slice(0, at), member, ...rest.slice(at)];
+      playDropSound();
+      void saveGroups(groups.map((other) => (other.id === group.id ? { ...other, projects } : other)));
     }
 
     async function assign(item: Dragged, target: Group) {
@@ -209,6 +292,7 @@ function Groups({
       start(project, name, x, y) {
         stopTimer();
         measure();
+        measureSections();
         dragged.current = { project, name };
         setDragging({ project, name });
         place(x, y);
@@ -217,14 +301,16 @@ function Groups({
       move: place,
       drop(x, y) {
         const target = groupAt(x, y);
+        const place = target ? null : slotAt(x, y);
         const item = finish();
         if (item && target) void assign(item, target);
+        if (item && place) reorder(item, place);
       },
       cancel() {
         finish();
       },
     };
-  }, [ghost, measure]);
+  }, [ghost, measure, measureSections]);
 
   const toggleProject = (project: ProjectRef) => {
     const key = projectKey(project);
@@ -307,27 +393,45 @@ function Groups({
       </View>
       {saveError ? <Text style={styles.error}>{saveError}</Text> : null}
       {allEmpty ? <Text style={styles.hint}>Drag a project onto a tile.</Text> : null}
-      <ScrollView
-        style={styles.list}
-        contentContainerStyle={styles.listContent}
-        scrollEnabled={pointer || dragging === null}
-      >
-        {visible.map((project) => (
-          <ProjectSection
-            key={project.key}
-            reference={project}
-            view={view}
-            styles={styles}
-            pointer={pointer}
-            drag={drag}
-            collapsed={prefs.collapsedProjects.includes(projectKey(project))}
-            onToggle={toggleProject}
-          />
-        ))}
-        {selected && visible.length === 0 ? (
-          <Text style={styles.hint}>No projects. Tap the tile to show all.</Text>
-        ) : null}
-      </ScrollView>
+      <View ref={listBoxRef} style={styles.list}>
+        <ScrollView
+          ref={listRef}
+          style={{ flex: 1 }}
+          contentContainerStyle={styles.listContent}
+          scrollEnabled={pointer || dragging === null}
+          scrollEventThrottle={16}
+          onScroll={(event) => {
+            geometry.current.scrollY = event.nativeEvent.contentOffset.y;
+          }}
+          onContentSizeChange={(_width, height) => {
+            geometry.current.contentHeight = height;
+          }}
+        >
+          {visible.map((project) => (
+            <View
+              key={project.key}
+              ref={(node) => {
+                if (node) sectionRefs.current.set(project.key, node);
+                else sectionRefs.current.delete(project.key);
+              }}
+            >
+              <ProjectSection
+                reference={project}
+                view={view}
+                styles={styles}
+                pointer={pointer}
+                drag={drag}
+                collapsed={prefs.collapsedProjects.includes(projectKey(project))}
+                onToggle={toggleProject}
+              />
+            </View>
+          ))}
+          {selected && visible.length === 0 ? (
+            <Text style={styles.hint}>No projects. Tap the tile to show all.</Text>
+          ) : null}
+        </ScrollView>
+      </View>
+      {slotLine !== null ? <View style={[styles.slotLine, { top: slotLine }]} /> : null}
       {dragging ? (
         <Animated.View style={[styles.ghost, { transform: ghost.getTranslateTransform() }]}>
           <ProjectIcon project={dragging.project} size={14} />

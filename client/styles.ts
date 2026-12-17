@@ -2,6 +2,7 @@ import type { PluginTheme } from "@getpaseo/plugin";
 
 export const STRIP_PADDING = 8;
 export const TILE_GAP = 8;
+export const PROJECT_GAP = 14;
 
 export function makeStyles(theme: PluginTheme, compact: boolean) {
   const { colors } = theme;
@@ -60,7 +61,7 @@ export function makeStyles(theme: PluginTheme, compact: boolean) {
     hint: { color: colors.foregroundMuted, fontSize: sm, paddingHorizontal: 16, paddingTop: 12 },
     list: { flex: 1, marginTop: 8 },
     listContent: { paddingHorizontal: 8, paddingBottom: 16 },
-    projectBlock: { paddingBottom: 14 },
+    projectBlock: { paddingBottom: PROJECT_GAP },
     projectHeader: {
       minHeight: compact ? 44 : 30,
       paddingLeft: 8,
@@ -117,6 +118,16 @@ export function makeStyles(theme: PluginTheme, compact: boolean) {
       pointerEvents: "none",
     },
     ghostText: { color: colors.foreground, fontSize: sm },
+    slotLine: {
+      position: "absolute",
+      left: 16,
+      right: 16,
+      height: 2,
+      marginTop: -1,
+      borderRadius: 1,
+      backgroundColor: colors.accent,
+      pointerEvents: "none",
+    },
   } as const;
 }
 

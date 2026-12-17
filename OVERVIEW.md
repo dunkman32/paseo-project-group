@@ -10,6 +10,7 @@ Select **Project grouping** in Settings > Sidebar > Sidebar view. The Command Ce
 
 - Create a group with the **+** button above the tiles.
 - Drag a project row onto a tile to add the project to that group. A short sound plays on the drop. On touch screens, long-press the row first. A project belongs to one group, so a drop on another tile moves it.
+- With a tile selected, drag a project up or down the list to set the group's order. The order also applies in the all-projects list.
 - Long-press a tile, or select it and use the pencil button, to rename the group, set its logo and background color, remove projects or delete the group.
 - A tile shows the group's logo, or its name when it has no logo. The logo is a project's icon or an image file you choose: PNG, JPEG, GIF, WebP, SVG or ICO, up to 512 KB. **Choose file** is available on desktop and in the browser.
 - The background color comes from a 12-color palette. **Default** keeps the theme's tile color.

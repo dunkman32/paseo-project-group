@@ -20,6 +20,7 @@ Select **Project grouping** in **Settings → Sidebar → Sidebar view**. The Co
 - **New group:** the **+** button above the tiles.
 - **Add a project:** drag its row onto a tile. On touch screens, long-press the row first.
 - **Filter:** select a tile. Select it again to show all projects.
+- **Reorder:** select a tile, then drag a project up or down its list.
 - **Edit:** long-press a tile, or select it and use the pencil button. Set the name, logo and background color, remove projects or delete the group.
 
 A logo is a project's icon or an image file up to 512 KB. Without a logo the tile shows the group name.
